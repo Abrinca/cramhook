@@ -30,13 +30,13 @@ pub struct EndClipCounts {
     pub same_contig_other_end: u64,
     /// Partner elsewhere on this contig (anything else on it).
     pub same_contig: u64,
+    /// Partner on another contig, per contig name.
+    pub other_contig: BTreeMap<String, u64>,
     /// Partner on this contig, opposite strand, overlapping the end-read's
     /// alignment on the reference (fold-back).
     pub hairpin: u64,
     /// No adjacent partner alignment.
     pub nowhere: u64,
-    /// Partner on another contig, per contig name.
-    pub other_contig: BTreeMap<String, u64>,
 }
 
 impl EndClipCounts {
@@ -204,6 +204,18 @@ fn overlaps(a: &Align, b: &Align) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn end_clip_rows_on_short_contigs() {
+        let e = super::EndClips::default();
+        let r = super::end_clip_regions(0, 15, &e);
+        assert_eq!((r[0].start, r[0].end, r[1].start, r[1].end), (0, 15, 0, 15));
+        let r = super::end_clip_regions(0, 30, &e);
+        assert_eq!((r[0].start, r[0].end, r[1].start, r[1].end), (0, 20, 10, 30));
+        let r = super::end_clip_regions(0, 1000, &e);
+        assert_eq!((r[0].start, r[0].end, r[1].start, r[1].end), (0, 20, 980, 1000));
+        assert_eq!(r[0].extra, "reads=0;same_contig_other_end=0;same_contig=0;other_contig=.;hairpin=0;nowhere=0");
+    }
+
     use super::*;
     use crate::qc::test_util::rec;
 

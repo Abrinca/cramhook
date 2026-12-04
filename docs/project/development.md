@@ -46,7 +46,7 @@ Cases, provenance and thresholds: [testdata/README.md](https://github.com/Abrinc
 
 ## Tests
 
-`pixi run cargo test --release` runs 551 tests (3 ignored): 379 unit (1 ignored), 11 `diff_synthetic`,
+`pixi run cargo test --release` runs 552 tests (3 ignored): 380 unit (1 ignored), 11 `diff_synthetic`,
 25 `lift_synthetic`, 10 `lift_junction`, 2 `lift_roundtrip` (1 ignored), 8 `translate_synthetic`
 (1 ignored), 28 `qc_synthetic`, 18 `qc_circularity`, 4 `qc_linkage`, 7 `qc_crispr`, 54 `fish` and
 5 `progress`.

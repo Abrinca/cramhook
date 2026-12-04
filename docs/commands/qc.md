@@ -136,11 +136,12 @@ member and is never counted in `alerts`.
 
 - An **end-read** is a read with an alignment reaching the contig end (within `--circ-end-tol`)
   whose outer clip at that end (trailing clip at the end, leading clip at the start, in reference
-  orientation) is at least `--end-clip-min-len` (hidden, default 500) bp. Each read is counted once
-  per contig end, by its first qualifying alignment in read order. A shorter clip rarely gets an alignment of its own, so `nowhere` below that
-  length would only mean "too short to map".
+  orientation) is at least `--end-clip-min-len` (hidden, default 500) bp. A shorter clip rarely
+  gets an alignment of its own, so `nowhere` would only mean "too short to map". Each read is
+  counted once per contig end, by its first qualifying alignment in read order.
 - Its **partner** is the alignment of the same read that covers the clipped bases: adjacent in
-  read coordinates in the direction of the clip, with a gap or overlap of at most
+  read coordinates in the direction of the clip (it must start and end beyond the end-read's
+  alignment in the read, so a contained alignment never counts), with a gap or overlap of at most
   max(200 bp, 2 % of the read length) (the tolerance of fish's hairpin and concatemer rules). If
   several qualify, the smallest gap wins, then the first in read order.
 - Categories (each end-read is in exactly one, so `reads` is the sum of the five):

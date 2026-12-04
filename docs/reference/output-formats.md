@@ -145,8 +145,8 @@ reason `.`, `.` for both depth columns and
 `reads=<n>;same_contig_other_end=<n>;same_contig=<n>;other_contig=<name:n,...|.>;hairpin=<n>;nowhere=<n>`
 in extra, where `reads` is the sum of the five categories and `other_contig` is `name:count` pairs
 sorted by count descending then name (`.` when none); they are **not** finding members and are not
-counted in `alerts` (see [qc.md](../commands/qc.md#clipped-reads-at-contig-ends-end_clips)). A `crispr` row (with `--crispr`) has score 0, tier `none`, reason `.`, `.` for both
-depth columns and `copies=<n>;repeat=<mean bp>;spacer=<mean bp>;consensus=<letters>` in extra; it
+counted in `alerts` (see [qc.md](../commands/qc.md#clipped-reads-at-contig-ends-end_clips)).
+A `crispr` row (with `--crispr`) has score 0, tier `none`, reason `.`, `.` for both depth columns and `copies=<n>;repeat=<mean bp>;spacer=<mean bp>;consensus=<letters>` in extra; it
 is **not** a finding member and is not counted in `alerts`. `depth_segment` (the paired interval
 between two `depth_step` ends) is written to the BED but is **not** a finding member and is not
 counted in `alerts`. A `clip_hotspot` whose clipped reads
@@ -203,7 +203,7 @@ All top-level keys, in order:
 | `warnings` | list of `code`, `contigs`, `bp`, `fraction`, `message` |
 | `qc_qv` | see above |
 | `contigs` | per contig name, in assembly order: `length_bp`, `circular`, `circular_by`, `aligned_bases`, `depth_mean`, `depth_mode`, `depth_mode_excludes_zero`, `covered_fraction`, `copy_number`, `assessable_bp`, `low_coverage_bp`, `low_coverage_fraction`, `alerts`, `findings`, `warnings` (`code`, `reason`, `bp`, `fraction`, `message`), `edge_clip_records`, `depth_step_origin_dropped`, `depth_skipped`, `circularity` (`verdict`, `header_circular`, `spanning_reads`, `end_reads`, `start_reads`, `clipped_at_end`, `clipped_at_start`, `junction`, `junction_offset_median`, `junction_offset_consistent`, `end_clips`) |
-| `contigs.<name>.circularity.end_clips` | `start` and `end`, each `reads`, `same_contig_other_end`, `same_contig`, `hairpin`, `nowhere` (counts) and `other_contig` (object `{contig name: count}`, empty when none); `reads` is the sum of the four counts and the `other_contig` counts: the reads clipped >= `params.end_clip_min_len` at that contig end, by where the clipped part continues |
+| `contigs.<name>.circularity.end_clips` | `start` and `end`, each `reads`, `same_contig_other_end`, `same_contig`, `other_contig` (object `{contig name: count}`, empty when none), `hairpin` and `nowhere` (same order as the BED extra); `reads` is the sum of the four counts and the `other_contig` counts: the reads clipped >= `params.end_clip_min_len` at that contig end, by where the clipped part continues |
 | `candidates` | pre-filtered candidates per type: `SNP`, `INS`, `DEL`, `total` |
 | `background` | per class: `class`, the beta-binomial fit, `fit_sites`, `m`, `fallback`, `candidates` |
 | `params` | effective qc parameters |

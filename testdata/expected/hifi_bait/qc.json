@@ -465,17 +465,17 @@
             "reads": 31,
             "same_contig_other_end": 31,
             "same_contig": 0,
+            "other_contig": {},
             "hairpin": 0,
-            "nowhere": 0,
-            "other_contig": {}
+            "nowhere": 0
           },
           "end": {
             "reads": 32,
             "same_contig_other_end": 32,
             "same_contig": 0,
+            "other_contig": {},
             "hairpin": 0,
-            "nowhere": 0,
-            "other_contig": {}
+            "nowhere": 0
           }
         }
       }
@@ -695,17 +695,17 @@
             "reads": 61,
             "same_contig_other_end": 61,
             "same_contig": 0,
+            "other_contig": {},
             "hairpin": 0,
-            "nowhere": 0,
-            "other_contig": {}
+            "nowhere": 0
           },
           "end": {
             "reads": 60,
             "same_contig_other_end": 60,
             "same_contig": 0,
+            "other_contig": {},
             "hairpin": 0,
-            "nowhere": 0,
-            "other_contig": {}
+            "nowhere": 0
           }
         }
       }
@@ -925,19 +925,19 @@
             "reads": 55,
             "same_contig_other_end": 55,
             "same_contig": 0,
+            "other_contig": {},
             "hairpin": 0,
-            "nowhere": 0,
-            "other_contig": {}
+            "nowhere": 0
           },
           "end": {
             "reads": 59,
             "same_contig_other_end": 56,
             "same_contig": 0,
-            "hairpin": 0,
-            "nowhere": 0,
             "other_contig": {
               "FAM29080-p1-1.1_scf5": 3
-            }
+            },
+            "hairpin": 0,
+            "nowhere": 0
           }
         }
       }
@@ -1157,17 +1157,17 @@
             "reads": 38,
             "same_contig_other_end": 38,
             "same_contig": 0,
+            "other_contig": {},
             "hairpin": 0,
-            "nowhere": 0,
-            "other_contig": {}
+            "nowhere": 0
           },
           "end": {
             "reads": 33,
             "same_contig_other_end": 33,
             "same_contig": 0,
+            "other_contig": {},
             "hairpin": 0,
-            "nowhere": 0,
-            "other_contig": {}
+            "nowhere": 0
           }
         }
       }
@@ -1387,19 +1387,19 @@
             "reads": 68,
             "same_contig_other_end": 65,
             "same_contig": 0,
-            "hairpin": 0,
-            "nowhere": 0,
             "other_contig": {
               "FAM29080-p1-1.1_scf3": 3
-            }
+            },
+            "hairpin": 0,
+            "nowhere": 0
           },
           "end": {
             "reads": 63,
             "same_contig_other_end": 63,
             "same_contig": 0,
+            "other_contig": {},
             "hairpin": 0,
-            "nowhere": 0,
-            "other_contig": {}
+            "nowhere": 0
           }
         }
       }
@@ -1619,17 +1619,17 @@
             "reads": 48,
             "same_contig_other_end": 48,
             "same_contig": 0,
+            "other_contig": {},
             "hairpin": 0,
-            "nowhere": 0,
-            "other_contig": {}
+            "nowhere": 0
           },
           "end": {
             "reads": 43,
             "same_contig_other_end": 43,
             "same_contig": 0,
+            "other_contig": {},
             "hairpin": 0,
-            "nowhere": 0,
-            "other_contig": {}
+            "nowhere": 0
           }
         }
       }
