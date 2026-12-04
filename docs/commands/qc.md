@@ -39,7 +39,7 @@ With `--out-prefix q`, qc writes:
 | file | contents |
 |---|---|
 | `q.vcf` | tiered site calls (`TIER`, FILTER `PASS`/`LowCov`) |
-| `q.bed` | tiered regions plus untiered annotations (`not_assessable`, `low_coverage`, and `crispr` with `--crispr`) |
+| `q.bed` | tiered regions plus untiered annotations (`not_assessable`, `low_coverage`, `end_clips`, and `crispr` with `--crispr`) |
 | `q.findings.bed` | one finding per group of tiered calls, with the `likely` hint |
 | `q.json` | run summary: reads, assembly, `crispr` counts, alerts, findings, warnings, contigs, linkage, `qc_qv` |
 | `q.depth.bedgraph` | per-position aligned-base depth |
@@ -126,6 +126,42 @@ boundary, or one with malformed alignment rows) is skipped with a warning rather
 run. A failure of the whole pass — the `--ref` FASTA cannot be
 parsed by pilercr-rs, or detection itself errors — does fail the run, since `--crispr` was
 explicitly requested and zero arrays would be a wrong answer.
+
+## Clipped reads at contig ends (`end_clips`)
+
+For each contig end (start and end), qc classifies the reads clipped there by where the clipped
+part of the read continues. It is evidence only, independent of the wrap decision, so it is
+computed for linear and circular contigs alike, and it never changes a tier, is never a finding
+member and is never counted in `alerts`.
+
+- An **end-read** is a read with an alignment reaching the contig end (within `--circ-end-tol`)
+  whose outer clip at that end (trailing clip at the end, leading clip at the start, in reference
+  orientation) is at least `--end-clip-min-len` (hidden, default 500) bp. Each read is counted once
+  per contig end, by its first qualifying alignment in read order. A shorter clip rarely gets an alignment of its own, so `nowhere` below that
+  length would only mean "too short to map".
+- Its **partner** is the alignment of the same read that covers the clipped bases: adjacent in
+  read coordinates in the direction of the clip, with a gap or overlap of at most
+  max(200 bp, 2 % of the read length) (the tolerance of fish's hairpin and concatemer rules). If
+  several qualify, the smallest gap wins, then the first in read order.
+- Categories (each end-read is in exactly one, so `reads` is the sum of the five):
+  `same_contig_other_end` (partner on this contig, same strand, reaching the opposite end:
+  evidence of circularity), `hairpin` (partner on this contig, opposite strand, overlapping the
+  end-read's alignment on the reference; looser than fish's `hairpin`, which also needs 50 %
+  overlap and arms of >= 20 % of the read), `same_contig` (any other partner on this contig),
+  `other_contig` (partner on another contig, counted per contig name) and `nowhere` (no adjacent
+  partner).
+- `q.bed`: two untiered rows per contig, label `end_clips`, score 0, tier `none`, reason `.`,
+  `.` for both depth columns: `[0, min(20, L))` for the start and `[max(L-20, 0), L)` for the end.
+  They are always written, also with 0 reads; the start row sorts before the end row (on a contig
+  of <= 20 bp both cover `[0, L)`). On contigs not much longer than `--circ-end-tol`, every
+  alignment reaches both ends, so the categories are not meaningful there. Extra:
+  `reads=200;same_contig_other_end=140;same_contig=0;other_contig=gp1:3,gp2:1;hairpin=0;nowhere=56`
+  (`other_contig` is `name:count` pairs sorted by count descending then name, `.` when none).
+- `q.json`: `contigs.<name>.circularity.end_clips.{start,end}` with the same counts
+  (`other_contig` as an object `{name: count}`), and `params.end_clip_min_len`.
+
+The alignments come from the circularity pass (one shared read-name sort with the cross-contig
+clip events); there is no extra BAM pass.
 
 ## `likely` hint
 

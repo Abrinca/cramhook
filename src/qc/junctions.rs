@@ -139,11 +139,20 @@ pub(crate) fn contig_junctions(recs: &[(Vec<u8>, Align)], len: u64, circular: bo
 /// read-coordinate distance `|qs_next - qe_first|`. No contig-end exclusion
 /// (the end->start wrap is a same-contig phenomenon). Output is sorted, so it
 /// does not depend on the thread count.
+#[cfg(test)]
 pub(crate) fn xlink_events(by_contig: &[Vec<(Vec<u8>, Align)>], max_gap: u64) -> Vec<XlinkEvent> {
-    // One entry per alignment, borrowing the read name from `by_contig` (nothing
-    // is copied), sorted by name then query interval: a read's chain on all
-    // contigs becomes contiguous.
-    let mut all: Vec<(&[u8], u32, Align)> = Vec::new();
+    xlink_events_from(&read_chains(by_contig), max_gap)
+}
+
+/// One alignment of a read: (read name, contig id, alignment).
+pub(crate) type ChainEntry<'a> = (&'a [u8], u32, Align);
+
+/// Every alignment on every contig, borrowing the read names from `by_contig`
+/// (nothing is copied), sorted by name then query interval: a read's chain on
+/// all contigs becomes contiguous. Shared by [`xlink_events_from`] and the
+/// end-clip classifier so the sort runs once.
+pub(crate) fn read_chains(by_contig: &[Vec<(Vec<u8>, Align)>]) -> Vec<ChainEntry<'_>> {
+    let mut all: Vec<ChainEntry<'_>> = Vec::new();
     for (tid, recs) in by_contig.iter().enumerate() {
         for (name, a) in recs {
             all.push((name.as_slice(), tid as u32, *a));
@@ -159,6 +168,11 @@ pub(crate) fn xlink_events(by_contig: &[Vec<(Vec<u8>, Align)>], max_gap: u64) ->
             y.1,
         ))
     });
+    all
+}
+
+/// [`xlink_events`] on chains already sorted by [`read_chains`].
+pub(crate) fn xlink_events_from(all: &[ChainEntry<'_>], max_gap: u64) -> Vec<XlinkEvent> {
     let mut out = Vec::new();
     let mut i = 0;
     let mut idx = 0u32;

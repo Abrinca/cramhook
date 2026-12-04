@@ -213,6 +213,9 @@ pub struct QcParams {
     /// Larger than `junction_max_gap`: a repeat-mediated join legitimately
     /// shares a few hundred bp of read between the two alignments.
     pub xlink_max_gap: u32,
+    /// End clips: minimum outer clip (bp) for a read to count in the contig-end
+    /// clip classification (`end_clips` rows and `circularity.end_clips`).
+    pub end_clip_min_len: u32,
     #[serde(skip)]
     pub chunk_size: Option<u64>,
     /// `--progress` reporter (off by default).
@@ -309,6 +312,7 @@ impl Default for QcParams {
             junction_min_reads: 5,
             junction_yellow: 0.02,
             xlink_max_gap: 1000,
+            end_clip_min_len: 500,
             chunk_size: None,
             progress: Default::default(),
         }

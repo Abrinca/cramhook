@@ -1,4 +1,5 @@
 #contig	start	end	label	score	tier	reason	depth_ratio	highmapq_share	extra
+FAM29080-p1-1.1_scf1	0	20	end_clips	0	none	.	.	.	reads=31;same_contig_other_end=31;same_contig=0;other_contig=.;hairpin=0;nowhere=0
 FAM29080-p1-1.1_scf1	272876	273277	split_junction	11	orange	junction	2.035	1.000	partner=FAM29080-p1-1.1_scf1:293426;reads=11;frac=0.3385;span=20350;orient=tandem;fwd=6;rev=5;s=11.11;f=0.3385
 FAM29080-p1-1.1_scf1	273026	273126	depth_step	0	yellow	step_up	2.034	NA	z=15.12;delta=12.76;depth_left=30.2;depth_right=43.0;frac=0.297
 FAM29080-p1-1.1_scf1	273076	273077	clip_hotspot	12	yellow	clip_left	2.389	1.000	left=12;right=0;ratio_left=0.279;ratio_right=0.000;s=12.49;f=0.2791
@@ -49,3 +50,14 @@ FAM29080-p1-1.1_scf1	1220285	1221773	low_coverage	0	none	abs	0.444	1.000	.
 FAM29080-p1-1.1_scf1	1238907	1239322	low_coverage	0	none	abs	0.500	1.000	.
 FAM29080-p1-1.1_scf1	1239796	1241563	low_coverage	0	none	abs	0.431	1.000	.
 FAM29080-p1-1.1_scf1	1242736	1247725	low_coverage	0	none	abs	0.411	1.000	.
+FAM29080-p1-1.1_scf1	1934779	1934799	end_clips	0	none	.	.	.	reads=32;same_contig_other_end=32;same_contig=0;other_contig=.;hairpin=0;nowhere=0
+FAM29080-p1-1.1_scf2	0	20	end_clips	0	none	.	.	.	reads=61;same_contig_other_end=61;same_contig=0;other_contig=.;hairpin=0;nowhere=0
+FAM29080-p1-1.1_scf2	69577	69597	end_clips	0	none	.	.	.	reads=60;same_contig_other_end=60;same_contig=0;other_contig=.;hairpin=0;nowhere=0
+FAM29080-p1-1.1_scf3	0	20	end_clips	0	none	.	.	.	reads=55;same_contig_other_end=55;same_contig=0;other_contig=.;hairpin=0;nowhere=0
+FAM29080-p1-1.1_scf3	23707	23727	end_clips	0	none	.	.	.	reads=59;same_contig_other_end=56;same_contig=0;other_contig=FAM29080-p1-1.1_scf5:3;hairpin=0;nowhere=0
+FAM29080-p1-1.1_scf4	0	20	end_clips	0	none	.	.	.	reads=38;same_contig_other_end=38;same_contig=0;other_contig=.;hairpin=0;nowhere=0
+FAM29080-p1-1.1_scf4	20573	20593	end_clips	0	none	.	.	.	reads=33;same_contig_other_end=33;same_contig=0;other_contig=.;hairpin=0;nowhere=0
+FAM29080-p1-1.1_scf5	0	20	end_clips	0	none	.	.	.	reads=68;same_contig_other_end=65;same_contig=0;other_contig=FAM29080-p1-1.1_scf3:3;hairpin=0;nowhere=0
+FAM29080-p1-1.1_scf5	19969	19989	end_clips	0	none	.	.	.	reads=63;same_contig_other_end=63;same_contig=0;other_contig=.;hairpin=0;nowhere=0
+FAM29080-p1-1.1_scf6	0	20	end_clips	0	none	.	.	.	reads=48;same_contig_other_end=48;same_contig=0;other_contig=.;hairpin=0;nowhere=0
+FAM29080-p1-1.1_scf6	10310	10330	end_clips	0	none	.	.	.	reads=43;same_contig_other_end=43;same_contig=0;other_contig=.;hairpin=0;nowhere=0

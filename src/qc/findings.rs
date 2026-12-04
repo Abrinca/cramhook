@@ -145,9 +145,9 @@ fn base_groups(
     }
     let mut rms: Vec<MemberIv> = Vec::new();
     for r in regions {
-        // `depth_segment` (the paired interval) and the untiered `crispr`
-        // annotation are output only: never a member.
-        if matches!(r.label, "depth_segment" | "crispr") {
+        // `depth_segment` (the paired interval) and the untiered `crispr` /
+        // `end_clips` annotations are output only: never a member.
+        if matches!(r.label, "depth_segment" | "crispr" | "end_clips") {
             continue;
         }
         let tier = match r.tier {

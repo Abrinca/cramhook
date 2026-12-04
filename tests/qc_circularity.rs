@@ -1022,3 +1022,132 @@ fn cross_contig_link_notes_are_deduplicated() {
     assert!(findings.contains("link=finding_2@B:5000-5001"), "{findings}");
     assert!(findings.contains("link=finding_1@A:5000-5001"), "{findings}");
 }
+
+/// A `Rd2` from a CIGAR string such as `2000M600S` (SEQ length from the query ops).
+fn rd2(name: &str, tid: usize, pos: usize, cigar: &str, rev: bool, supp: bool) -> Rd2 {
+    let mut ops = Vec::new();
+    let mut n = 0u32;
+    let mut qlen = 0usize;
+    for ch in cigar.chars() {
+        if let Some(d) = ch.to_digit(10) {
+            n = n * 10 + d;
+            continue;
+        }
+        ops.push(match ch {
+            'M' => Cigar::Match(n),
+            'S' => Cigar::SoftClip(n),
+            _ => panic!("unsupported op {ch}"),
+        });
+        if matches!(ch, 'M' | 'S') {
+            qlen += n as usize;
+        }
+        n = 0;
+    }
+    Rd2 { name: name.to_string(), tid, pos, cigar: ops, seq: vec![b'A'; qlen], rev, supp }
+}
+
+/// The `end_clips` BED rows as `(contig, start, end, extra)` plus the whole row.
+fn end_clip_rows(bed: &str) -> Vec<Vec<String>> {
+    bed.lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| l.split('\t').map(str::to_string).collect::<Vec<_>>())
+        .filter(|r| r[3] == "end_clips")
+        .collect()
+}
+
+/// Contig-end clip classification: a circular-looking contig `A` with spanning
+/// reads (forward and reverse), reads whose clip continues on `B`, a fold-back,
+/// a same-contig interior continuation, an unmapped clip and a too-short clip;
+/// `B` and `C` have no clipped reads (zero rows are still written).
+#[test]
+fn end_clips_classification() {
+    let dir = workdir("end_clips");
+    let (a, b, c) = (random_ref(10_000, 81), random_ref(10_000, 82), random_ref(10_000, 83));
+    let mut reads = Vec::new();
+    for i in 0..4 {
+        let n = format!("fs{i}");
+        reads.push(rd2(&n, 0, 8_000, "2000M600S", false, false));
+        reads.push(rd2(&n, 0, 0, "2000S600M", false, true));
+    }
+    // Reverse spanning read: start part first in read order.
+    reads.push(rd2("rs", 0, 8_000, "2000M600S", true, false));
+    reads.push(rd2("rs", 0, 0, "2000S600M", true, true));
+    // Clip continues on B (interior of B).
+    for i in 0..2 {
+        let n = format!("ob{i}");
+        reads.push(rd2(&n, 0, 8_000, "2000M700S", false, false));
+        reads.push(rd2(&n, 1, 3_000, "2000S700M", false, true));
+    }
+    // Fold-back: opposite strand over the same reference bases.
+    reads.push(rd2("hp", 0, 8_000, "2000M800S", false, false));
+    reads.push(rd2("hp", 0, 8_000, "800M2000S", true, true));
+    // Continues elsewhere on the same contig.
+    reads.push(rd2("sc", 0, 8_000, "2000M800S", false, false));
+    reads.push(rd2("sc", 0, 4_000, "2000S800M", false, true));
+    // Clip with no partner; a 400 bp clip is below the threshold.
+    reads.push(rd2("nw", 0, 8_000, "2000M900S", false, false));
+    reads.push(rd2("short", 0, 8_000, "2000M400S", false, false));
+    // A plain read on C.
+    reads.push(rd2("c1", 2, 3_000, "1000M", false, false));
+    let (bam, fa) = write_bam2(&dir, &[("A", a), ("B", b), ("C", c)], reads);
+
+    let p = dir.join("out");
+    run_qc(&bam, &fa, &p, &params(1, None)).unwrap();
+    let bed = std::fs::read_to_string(p.with_extension("bed")).unwrap();
+    let rows = end_clip_rows(&bed);
+    let want = |ctg: &str, s: &str, e: &str, extra: &str| {
+        vec![ctg, s, e, "end_clips", "0", "none", ".", ".", ".", extra].into_iter().map(String::from).collect::<Vec<_>>()
+    };
+    let zero = "reads=0;same_contig_other_end=0;same_contig=0;other_contig=.;hairpin=0;nowhere=0";
+    let mut got = rows.clone();
+    got.sort_by(|x, y| (&x[0], x[1].parse::<u64>().unwrap()).cmp(&(&y[0], y[1].parse::<u64>().unwrap())));
+    let expect = vec![
+        want("A", "0", "20", "reads=5;same_contig_other_end=5;same_contig=0;other_contig=.;hairpin=0;nowhere=0"),
+        want("A", "9980", "10000", "reads=10;same_contig_other_end=5;same_contig=1;other_contig=B:2;hairpin=1;nowhere=1"),
+        want("B", "0", "20", zero),
+        want("B", "9980", "10000", zero),
+        want("C", "0", "20", zero),
+        want("C", "9980", "10000", zero),
+    ];
+    assert_eq!(got, expect, "{bed}");
+
+    // Untiered annotations: no finding, no alert.
+    let findings = std::fs::read_to_string(p.with_extension("findings.bed")).unwrap();
+    assert!(!findings.contains("end_clips"), "{findings}");
+    let j = json(&p.with_extension("json"));
+    let e = &circ_of(&j, "A")["end_clips"];
+    assert_eq!(
+        e["end"],
+        serde_json::json!({"reads": 10, "same_contig_other_end": 5, "same_contig": 1, "hairpin": 1, "nowhere": 1, "other_contig": {"B": 2}}),
+        "{e}"
+    );
+    assert_eq!(e["start"]["reads"], 5, "{e}");
+    assert_eq!(e["start"]["other_contig"], serde_json::json!({}), "{e}");
+    assert_eq!(circ_of(&j, "C")["end_clips"]["end"]["reads"], 0);
+    assert_eq!(j["params"]["end_clip_min_len"], 500);
+
+    // The threshold: with a huge minimum every row is zero, and the calls,
+    // findings and alerts are unchanged (the rows never affect them).
+    let p2 = dir.join("out2");
+    let qp = QcParams { end_clip_min_len: 1_000_000, ..params(1, None) };
+    run_qc(&bam, &fa, &p2, &qp).unwrap();
+    let bed2 = std::fs::read_to_string(p2.with_extension("bed")).unwrap();
+    let rows2 = end_clip_rows(&bed2);
+    assert_eq!(rows2.len(), 6, "{bed2}");
+    assert!(rows2.iter().all(|r| r[9] == zero), "{bed2}");
+    let strip = |s: &str| s.lines().filter(|l| !l.contains("\tend_clips\t")).collect::<Vec<_>>().join("\n");
+    assert_eq!(strip(&bed), strip(&bed2));
+    let j2 = json(&p2.with_extension("json"));
+    assert_eq!(j["alerts"], j2["alerts"]);
+    assert_eq!(j["findings"], j2["findings"]);
+
+    // Thread/chunk identity.
+    let p8 = dir.join("t8/out");
+    run_qc(&bam, &fa, &p8, &params(8, Some(1_500))).unwrap();
+    assert_eq!(std::fs::read_to_string(p8.with_extension("bed")).unwrap(), bed);
+    assert_eq!(json_without_volatile(&p.with_extension("json")), json_without_volatile(&p8.with_extension("json")));
+}
+
+fn circ_of<'a>(j: &'a serde_json::Value, name: &str) -> &'a serde_json::Value {
+    &j["contigs"][name]["circularity"]
+}

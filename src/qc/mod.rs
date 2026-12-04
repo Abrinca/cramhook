@@ -11,6 +11,7 @@ pub(crate) mod alerts;
 pub(crate) mod calling;
 pub(crate) mod circularity;
 pub(crate) mod crispr;
+pub(crate) mod end_clips;
 pub(crate) mod findings;
 pub(crate) mod junctions;
 pub(crate) mod likely;
@@ -303,6 +304,11 @@ fn run_qc_inner(input: &Path, ref_path: &Path, out_prefix: &Path, params: &QcPar
     regions.extend(link.regions);
     // Annotation-only CRISPR rows: untiered, never a finding member or alert.
     regions.extend(crispr.iter().map(CrisprArray::region));
+    // Annotation-only end-clip rows: two per contig, always written (also with
+    // zero reads), untiered, never a finding member or alert.
+    for (tid, c) in circ.per_contig.iter().enumerate() {
+        regions.extend(end_clips::end_clip_regions(tid, refs[tid].len() as u64, &c.end_clips));
+    }
     regions.sort_by(|a, b| (a.tid, a.start, a.end, a.label).cmp(&(b.tid, b.start, b.end, b.label)));
 
     // Findings: group the tiered calls into one problem location each, then

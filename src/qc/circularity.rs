@@ -26,7 +26,8 @@ use anyhow::{Context, Result};
 use rust_htslib::bam::{self, Read};
 
 use super::QcParams;
-use super::junctions::{contig_junctions, xlink_events};
+use super::end_clips::{EndClips, end_clips};
+use super::junctions::{contig_junctions, read_chains, xlink_events_from};
 pub(crate) use super::junctions::{JunctionEvent, XlinkEvent};
 use crate::bamio::{
     FIELDS_BASE, OP_D, OP_EQ, OP_I, OP_M, OP_N, OP_X, keep, op_parts, open_indexed, terminal_clips_u64,
@@ -75,6 +76,8 @@ pub struct ContigCircularity {
     pub junction_offset_median: Option<i64>,
     /// Share of spanning reads within ±`--circ-end-tol` of the median.
     pub junction_offset_consistent: Option<f64>,
+    /// Where the reads clipped >= `--end-clip-min-len` at each contig end continue.
+    pub end_clips: EndClips,
 }
 
 /// Top-level circularity counts (contigs per verdict).
@@ -127,11 +130,11 @@ pub(crate) struct Align {
 
 impl Align {
     #[inline]
-    fn reaches_end(&self, len: u64, tol: u64) -> bool {
+    pub(crate) fn reaches_end(&self, len: u64, tol: u64) -> bool {
         self.ref_end + tol >= len
     }
     #[inline]
-    fn reaches_start(&self, tol: u64) -> bool {
+    pub(crate) fn reaches_start(&self, tol: u64) -> bool {
         self.pos <= tol
     }
     /// Query interval `[start, end)` in **read orientation** (clips counted).
@@ -414,6 +417,7 @@ fn evaluate(
         junction,
         junction_offset_median,
         junction_offset_consistent,
+        end_clips: EndClips::default(),
     };
     (c, overlap, gap, unclear)
 }
@@ -573,9 +577,15 @@ pub(crate) fn run_circularity(
         junctions.push(contig_junctions(&by_contig[tid], lens[tid], wrap, p));
     }
 
-    // Cross-contig clip events, from the same alignment chains (the read names
-    // are already in memory; nothing is decoded twice).
-    let xlinks = xlink_events(&by_contig, p.xlink_max_gap as u64);
+    // Cross-contig clip events and the contig-end clip classification, from the
+    // same alignment chains (the read names are already in memory; nothing is
+    // decoded twice, and the per-read sort is shared).
+    let chains = read_chains(&by_contig);
+    let xlinks = xlink_events_from(&chains, p.xlink_max_gap as u64);
+    for (c, e) in per_contig.iter_mut().zip(end_clips(&chains, &names, &lens, tol, p.end_clip_min_len as u64)) {
+        c.end_clips = e;
+    }
+    drop(chains);
 
     let mut warnings = Vec::new();
     if !conflict_names.is_empty() {

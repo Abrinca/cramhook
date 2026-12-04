@@ -495,7 +495,25 @@
         "clipped_at_start": 12,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 11,
+            "same_contig_other_end": 11,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          },
+          "end": {
+            "reads": 11,
+            "same_contig_other_end": 11,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          }
+        }
       }
     },
     "4": {
@@ -707,7 +725,27 @@
         "clipped_at_start": 184,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 178,
+            "same_contig_other_end": 178,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          },
+          "end": {
+            "reads": 181,
+            "same_contig_other_end": 180,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {
+              "5": 1
+            }
+          }
+        }
       }
     },
     "5": {
@@ -919,7 +957,25 @@
         "clipped_at_start": 195,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 189,
+            "same_contig_other_end": 188,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 1,
+            "other_contig": {}
+          },
+          "end": {
+            "reads": 188,
+            "same_contig_other_end": 188,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          }
+        }
       }
     },
     "3": {
@@ -1131,7 +1187,25 @@
         "clipped_at_start": 144,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 137,
+            "same_contig_other_end": 136,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 1,
+            "other_contig": {}
+          },
+          "end": {
+            "reads": 139,
+            "same_contig_other_end": 138,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 1,
+            "other_contig": {}
+          }
+        }
       }
     },
     "2": {
@@ -1343,7 +1417,25 @@
         "clipped_at_start": 62,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 61,
+            "same_contig_other_end": 61,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          },
+          "end": {
+            "reads": 59,
+            "same_contig_other_end": 59,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          }
+        }
       }
     },
     "6": {
@@ -1555,7 +1647,25 @@
         "clipped_at_start": 240,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 220,
+            "same_contig_other_end": 220,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          },
+          "end": {
+            "reads": 219,
+            "same_contig_other_end": 219,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          }
+        }
       }
     }
   },
@@ -1860,7 +1970,8 @@
     "junction_edge_excl": 2000,
     "junction_min_reads": 5,
     "junction_yellow": 0.02,
-    "xlink_max_gap": 1000
+    "xlink_max_gap": 1000,
+    "end_clip_min_len": 500
   },
   "chunks": 15,
   "linkage": {

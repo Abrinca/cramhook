@@ -46,9 +46,9 @@ Cases, provenance and thresholds: [testdata/README.md](https://github.com/Abrinc
 
 ## Tests
 
-`pixi run cargo test --release` runs 544 tests (3 ignored): 373 unit (1 ignored), 11 `diff_synthetic`,
+`pixi run cargo test --release` runs 551 tests (3 ignored): 379 unit (1 ignored), 11 `diff_synthetic`,
 25 `lift_synthetic`, 10 `lift_junction`, 2 `lift_roundtrip` (1 ignored), 8 `translate_synthetic`
-(1 ignored), 28 `qc_synthetic`, 17 `qc_circularity`, 4 `qc_linkage`, 7 `qc_crispr`, 54 `fish` and
+(1 ignored), 28 `qc_synthetic`, 18 `qc_circularity`, 4 `qc_linkage`, 7 `qc_crispr`, 54 `fish` and
 5 `progress`.
 
 | Test target | Covers |
@@ -78,7 +78,7 @@ read-only clone of the upstream C htslib source, kept for reference only (not us
 | `src/qc/mod.rs` | `run_qc`: the qc pass that ties the modules together |
 | `src/qc/{params,tiers,sites,sig,alerts,likely,findings,calling}.rs` | thresholds, tier rule, site types, significance, alert counts, `likely` table, findings, site calling and candidate collection |
 | `src/qc/regions/{cluster,clip,junction,indel,depth,step,xlink}.rs` | region signals: SNP clusters, clip hotspots + cross-contig links, split junctions, large indels, depth bands and steps, xlinks |
-| `src/qc/{circularity,junctions,link,crispr,output,stats,test_util}.rs` | circularity verdicts, split-read/cross-contig event extraction, linkage pass, CRISPR annotation (`--crispr`), VCF/BED/JSON/BEDGRAPH writers, statistics, test helpers |
+| `src/qc/{circularity,end_clips,junctions,link,crispr,output,stats,test_util}.rs` | circularity verdicts, contig-end clip classification, split-read/cross-contig event extraction, linkage pass, CRISPR annotation (`--crispr`), VCF/BED/JSON/BEDGRAPH writers, statistics, test helpers |
 | `src/fish.rs` | fish selection, reasons table, `--bait` lift |
 | `src/contract.rs` | header and `@PG` contract |
 | `src/version.rs` | the shared output `format_version` (see [output-format.md](../reference/output-formats.md)) |

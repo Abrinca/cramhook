@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `cramhook qc`: where do the clipped reads at each contig end go? Every read whose alignment
+  reaches a contig end (`--circ-end-tol`) with an outer clip >= `--end-clip-min-len` (hidden,
+  default 500) is classified by its **partner**, the alignment of the same read that covers the
+  clipped bases (adjacent in read coordinates, gap or overlap <= max(200 bp, 2 % of the read)):
+  `same_contig_other_end` (same strand, reaches the opposite end: evidence of circularity),
+  `hairpin` (opposite strand, overlapping on the reference), `same_contig`, `other_contig`
+  (counted per contig name) or `nowhere`. It applies to linear and circular contigs alike and is
+  computed from the circularity pass's alignments (no extra BAM pass).
+  - `qc.bed`: two untiered `end_clips` rows per contig, always written (also with 0 reads): the
+    first/last 20 bp, `reads=<n>;same_contig_other_end=<n>;same_contig=<n>;other_contig=<name:n,...|.>;hairpin=<n>;nowhere=<n>`
+    in extra (`reads` is the sum of the five categories). Annotation only: never a finding member,
+    never counted in `alerts`, never changes a tier.
+  - `qc.json`: `contigs.<name>.circularity.end_clips` (`start` and `end`, each with `reads`,
+    `same_contig_other_end`, `same_contig`, `hairpin`, `nowhere`, `other_contig`) and
+    `params.end_clip_min_len`. `format_version` stays 1.
+
 ## [0.1.4] - 2026-11-25
 
 ### Added

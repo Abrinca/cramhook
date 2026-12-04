@@ -132,14 +132,20 @@ at 999).
 
 ### P.bed
 
-Tiered regions **plus** untiered annotations (`not_assessable`, `low_coverage`, and `crispr` with
-`--crispr`, tier `none`). Header
+Tiered regions **plus** untiered annotations (`not_assessable`, `low_coverage`, `end_clips`, and
+`crispr` with `--crispr`, tier `none`). Header
 line `#contig start end label score tier reason depth_ratio highmapq_share extra`. Columns contig,
 start, end, label, score, **tier (col 6, 1-based)**, reason, depth_ratio, highmapq_share, extra
 (`NA` for a missing ratio, `.` for an empty extra). Labels: `snp_cluster`, `large_ins`,
 `large_del`, `clip_hotspot`, `depth_low`, `depth_half`, `depth_high`, `depth_step`,
-`linked_haplotype`, `split_junction`, plus the untiered `not_assessable`, `low_coverage` and
-`crispr`. A `crispr` row (with `--crispr`) has score 0, tier `none`, reason `.`, `.` for both
+`linked_haplotype`, `split_junction`, plus the untiered `not_assessable`, `low_coverage`,
+`end_clips` and `crispr`. Each contig has exactly two `end_clips` rows, always written (also with 0
+reads): `[0, min(20, L))` (the start) and `[max(L-20, 0), L)` (the end), score 0, tier `none`,
+reason `.`, `.` for both depth columns and
+`reads=<n>;same_contig_other_end=<n>;same_contig=<n>;other_contig=<name:n,...|.>;hairpin=<n>;nowhere=<n>`
+in extra, where `reads` is the sum of the five categories and `other_contig` is `name:count` pairs
+sorted by count descending then name (`.` when none); they are **not** finding members and are not
+counted in `alerts` (see [qc.md](../commands/qc.md#clipped-reads-at-contig-ends-end_clips)). A `crispr` row (with `--crispr`) has score 0, tier `none`, reason `.`, `.` for both
 depth columns and `copies=<n>;repeat=<mean bp>;spacer=<mean bp>;consensus=<letters>` in extra; it
 is **not** a finding member and is not counted in `alerts`. `depth_segment` (the paired interval
 between two `depth_step` ends) is written to the BED but is **not** a finding member and is not
@@ -196,7 +202,8 @@ All top-level keys, in order:
 | `xlinks` | number of cross-contig clip links |
 | `warnings` | list of `code`, `contigs`, `bp`, `fraction`, `message` |
 | `qc_qv` | see above |
-| `contigs` | per contig name, in assembly order: `length_bp`, `circular`, `circular_by`, `aligned_bases`, `depth_mean`, `depth_mode`, `depth_mode_excludes_zero`, `covered_fraction`, `copy_number`, `assessable_bp`, `low_coverage_bp`, `low_coverage_fraction`, `alerts`, `findings`, `warnings` (`code`, `reason`, `bp`, `fraction`, `message`), `edge_clip_records`, `depth_step_origin_dropped`, `depth_skipped`, `circularity` (`verdict`, `header_circular`, `spanning_reads`, `end_reads`, `start_reads`, `clipped_at_end`, `clipped_at_start`, `junction`, `junction_offset_median`, `junction_offset_consistent`) |
+| `contigs` | per contig name, in assembly order: `length_bp`, `circular`, `circular_by`, `aligned_bases`, `depth_mean`, `depth_mode`, `depth_mode_excludes_zero`, `covered_fraction`, `copy_number`, `assessable_bp`, `low_coverage_bp`, `low_coverage_fraction`, `alerts`, `findings`, `warnings` (`code`, `reason`, `bp`, `fraction`, `message`), `edge_clip_records`, `depth_step_origin_dropped`, `depth_skipped`, `circularity` (`verdict`, `header_circular`, `spanning_reads`, `end_reads`, `start_reads`, `clipped_at_end`, `clipped_at_start`, `junction`, `junction_offset_median`, `junction_offset_consistent`, `end_clips`) |
+| `contigs.<name>.circularity.end_clips` | `start` and `end`, each `reads`, `same_contig_other_end`, `same_contig`, `hairpin`, `nowhere` (counts) and `other_contig` (object `{contig name: count}`, empty when none); `reads` is the sum of the four counts and the `other_contig` counts: the reads clipped >= `params.end_clip_min_len` at that contig end, by where the clipped part continues |
 | `candidates` | pre-filtered candidates per type: `SNP`, `INS`, `DEL`, `total` |
 | `background` | per class: `class`, the beta-binomial fit, `fit_sites`, `m`, `fallback`, `candidates` |
 | `params` | effective qc parameters |

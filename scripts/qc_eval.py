@@ -223,8 +223,10 @@ def parse_bed(path):
         except ValueError:
             continue
         label = f[3]
-        if label == "depth_segment":
+        if label in ("depth_segment", "end_clips"):
             # Output only (never a finding or an alert): not a scored call.
+            # `end_clips` is an always-present per-contig-end read count, not a
+            # region annotation, so it is kept out of the annotation totals.
             continue
         tier = f[5].strip().upper() if len(f) > 5 else None
         extra = f[9] if len(f) > 9 else ""

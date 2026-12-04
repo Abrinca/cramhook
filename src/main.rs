@@ -337,6 +337,10 @@ struct QcArgs {
     /// the two alignments of one read that join across contigs.
     #[arg(long, default_value_t = 1000)]
     xlink_max_gap: u32,
+    /// End clips: minimum outer clip (bp) of a read at a contig end to be
+    /// classified by where the clipped part continues.
+    #[arg(long, hide = true, default_value_t = 500)]
+    end_clip_min_len: u32,
     /// Debug: scan chunk size in bp.
     #[arg(long, hide = true)]
     chunk_size: Option<u64>,
@@ -960,6 +964,7 @@ fn run_qc_cmd(a: QcArgs) -> Result<()> {
         junction_min_reads: a.junction_min_reads,
         junction_yellow: a.junction_yellow,
         xlink_max_gap: a.xlink_max_gap,
+        end_clip_min_len: a.end_clip_min_len,
         chunk_size: a.chunk_size,
         progress: progress(a.progress, "qc"),
         ..Default::default()

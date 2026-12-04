@@ -1596,3 +1596,20 @@ incl. junction45/50/55 supplementaries; first lift `--clip-min-hits 100000` → 
   - *Per-contig evidence:* `origin_crossing_reads` and the new `concatemer_reads` do not depend on
     `--no-clips` / `--scope`; `origin_crossing_skipped` excludes clips handled as a concatemer or
     tandem.
+
+## `qc` end_clips: where the clipped reads at each contig end go (user + manager, 2026-12-04)
+
+- **What.** Per contig end, the reads clipped there are classified by where the clipped part
+  continues (`same_contig_other_end`, `hairpin`, `same_contig`, `other_contig` per name, `nowhere`),
+  reported as two untiered `end_clips` BED rows per contig and under
+  `contigs.<name>.circularity.end_clips` in `qc.json`. It is evidence for the circularity decision
+  and for what an end joins to, but it never feeds the wrap decision, a tier or a finding.
+- **Why clips >= 500 bp (`--end-clip-min-len`, hidden).** A shorter clip rarely gets an alignment
+  of its own, so `nowhere` would mostly mean "too short to map" rather than "continues nowhere".
+  500 bp matches fish's minimum segment for concatemers.
+- **Why two rows of 20 bp, always written.** One fixed-width row per end keeps the schema stable
+  (every contig has both rows, with zeros when no read is clipped there) and keeps the BED
+  interval at the end it describes without claiming a region. Like `crispr` rows the rows are
+  annotation only; `scripts/qc_eval.py` skips them so the annotation totals do not change.
+- **No extra pass.** The alignments come from the circularity pass; the per-read sort is shared
+  with the cross-contig clip events.

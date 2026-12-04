@@ -485,7 +485,7 @@ impl Outputs<'_> {
             }
             // Annotation rows carry no depth ratios; write `.` rather than the
             // `NA` a missing signal value gets.
-            let (depth_ratio, hiq_share) = if r.label == "crispr" {
+            let (depth_ratio, hiq_share) = if matches!(r.label, "crispr" | "end_clips") {
                 (".".to_string(), ".".to_string())
             } else {
                 (fmt_opt(r.depth_ratio), fmt_opt(r.hiq_share))

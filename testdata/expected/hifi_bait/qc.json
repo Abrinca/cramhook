@@ -459,7 +459,25 @@
         "clipped_at_start": 35,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 31,
+            "same_contig_other_end": 31,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          },
+          "end": {
+            "reads": 32,
+            "same_contig_other_end": 32,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          }
+        }
       }
     },
     "FAM29080-p1-1.1_scf2": {
@@ -671,7 +689,25 @@
         "clipped_at_start": 67,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 61,
+            "same_contig_other_end": 61,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          },
+          "end": {
+            "reads": 60,
+            "same_contig_other_end": 60,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          }
+        }
       }
     },
     "FAM29080-p1-1.1_scf3": {
@@ -883,7 +919,27 @@
         "clipped_at_start": 60,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 55,
+            "same_contig_other_end": 55,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          },
+          "end": {
+            "reads": 59,
+            "same_contig_other_end": 56,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {
+              "FAM29080-p1-1.1_scf5": 3
+            }
+          }
+        }
       }
     },
     "FAM29080-p1-1.1_scf4": {
@@ -1095,7 +1151,25 @@
         "clipped_at_start": 40,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 38,
+            "same_contig_other_end": 38,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          },
+          "end": {
+            "reads": 33,
+            "same_contig_other_end": 33,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          }
+        }
       }
     },
     "FAM29080-p1-1.1_scf5": {
@@ -1307,7 +1381,27 @@
         "clipped_at_start": 73,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 68,
+            "same_contig_other_end": 65,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {
+              "FAM29080-p1-1.1_scf3": 3
+            }
+          },
+          "end": {
+            "reads": 63,
+            "same_contig_other_end": 63,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          }
+        }
       }
     },
     "FAM29080-p1-1.1_scf6": {
@@ -1519,7 +1613,25 @@
         "clipped_at_start": 48,
         "junction": "clean",
         "junction_offset_median": 0,
-        "junction_offset_consistent": 1.0
+        "junction_offset_consistent": 1.0,
+        "end_clips": {
+          "start": {
+            "reads": 48,
+            "same_contig_other_end": 48,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          },
+          "end": {
+            "reads": 43,
+            "same_contig_other_end": 43,
+            "same_contig": 0,
+            "hairpin": 0,
+            "nowhere": 0,
+            "other_contig": {}
+          }
+        }
       }
     }
   },
@@ -1824,7 +1936,8 @@
     "junction_edge_excl": 2000,
     "junction_min_reads": 5,
     "junction_yellow": 0.02,
-    "xlink_max_gap": 1000
+    "xlink_max_gap": 1000,
+    "end_clip_min_len": 500
   },
   "chunks": 15,
   "linkage": {

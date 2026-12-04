@@ -85,8 +85,8 @@ pub(crate) fn collect_alerts(ncontigs: usize, cands: &[Candidate], regions: &[Re
     }
     for r in regions {
         // `depth_segment` is a derived paired interval (output only) and
-        // `crispr` is an untiered annotation: neither is a call.
-        if matches!(r.label, "depth_segment" | "crispr") {
+        // `crispr` and `end_clips` are untiered annotations: none is a call.
+        if matches!(r.label, "depth_segment" | "crispr" | "end_clips") {
             continue;
         }
         let tier = match r.tier {
